@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Anniversary</title>
+<meta name="description" content="A letter for you. Tap to open it.">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Happy Anniversary">
+<meta property="og:description" content="A letter for you. Tap to open it.">
+<meta property="og:url" content="https://rayzzcoder.github.io/happy-anniversary/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://rayzzcoder.github.io/happy-anniversary/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 28C4 19 3 13 5 9c2-5 9-5 11 1 2-6 9-6 11-1 2 4 1 10-11 19z' fill='%23d3183f'/></svg>">
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap");
+  * { box-sizing: border-box; margin: 0 }
+  html, body { height: 100%; background: #000; overflow: hidden }
+  body { display: grid; place-items: center; font: 16px/1.4 "JetBrains Mono", ui-monospace, Consolas, monospace; color: #f6e2bc }
+  .film { position: relative; height: 100vh; height: 100dvh; aspect-ratio: 9 / 16; max-width: 100vw }
+  video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000 }
+  .open { position: absolute; inset: 0; width: 100%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
+  .open span { position: absolute; left: 0; right: 0; top: 66%; text-align: center; letter-spacing: .04em; animation: breathe 2.4s ease-in-out infinite }
+  .open:focus-visible { outline: 2px solid #d6a24a; outline-offset: -10px }
+  .after { position: absolute; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; opacity: 0; pointer-events: none; transition: opacity .8s }
+  .after a, .after button { font: inherit; font-size: 14px; color: #f6e2bc; background: rgba(20, 14, 10, .7); border: 1px solid rgba(214, 162, 74, .55); border-radius: 999px; padding: 11px 20px; text-decoration: none; cursor: pointer }
+  .after a:focus-visible, .after button:focus-visible { outline: 2px solid #f6e2bc; outline-offset: 2px }
+  .done .after { opacity: 1; pointer-events: auto }
+  .playing .open { display: none }
+  @keyframes breathe { 50% { opacity: .35 } }
+  @media (prefers-reduced-motion: reduce) { .open span { animation: none } }
+</style>
+</head>
+<body>
+<main class="film" id="film">
+  <video id="v" src="anniversary.mp4" poster="cover.jpg" preload="auto" playsinline aria-label="An envelope opens, a letter appears, and it turns into a rose"></video>
+  <button class="open" id="open" aria-label="Open the letter"><span>tap to open</span></button>
+  <div class="after">
+    <button id="again">Watch again</button>
+    <a href="anniversary.mp4" download="happy_anniversary.mp4">Save video</a>
+  </div>
+</main>
+<script>
+  const film = document.getElementById("film"), v = document.getElementById("v");
+  const play = () => {
+    v.currentTime = 0;
+    film.className = "film playing";
+    v.play().catch(() => { film.className = "film"; });
+  };
+  document.getElementById("open").onclick = play;
+  document.getElementById("again").onclick = play;
+  v.onended = () => film.classList.add("done");
+</script>
+</body>
+</html>
