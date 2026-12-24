@@ -23,6 +23,7 @@
   video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000 }
   .open { position: absolute; inset: 0; width: 100%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
   .open span { position: absolute; left: 0; right: 0; top: 66%; text-align: center; letter-spacing: .04em; animation: breathe 2.4s ease-in-out infinite }
+  .open:disabled { cursor: default }
   .open:focus-visible { outline: 2px solid #d6a24a; outline-offset: -10px }
   .after { position: absolute; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; opacity: 0; pointer-events: none; transition: opacity .8s }
   .after a, .after button { font: inherit; font-size: 14px; color: #f6e2bc; background: rgba(20, 14, 10, .7); border: 1px solid rgba(214, 162, 74, .55); border-radius: 999px; padding: 11px 20px; text-decoration: none; cursor: pointer }
@@ -35,8 +36,8 @@
 </head>
 <body>
 <main class="film" id="film">
-  <video id="v" src="play.mp4" poster="cover.jpg" preload="auto" playsinline aria-label="An envelope opens, a letter appears, and it turns into a rose"></video>
-  <button class="open" id="open" aria-label="Open the letter"><span>tap to open</span></button>
+  <video id="v" poster="cover.jpg" playsinline aria-label="An envelope opens, a letter appears, and it turns into a rose"></video>
+  <button class="open" id="open" disabled><span id="hint">your letter is on its way</span></button>
   <div class="after">
     <button id="again">Watch again</button>
     <a href="anniversary.mp4" download="happy_anniversary.mp4">Save video</a>
@@ -49,7 +50,17 @@
     film.className = "film playing";
     v.play().catch(() => { film.className = "film"; });
   };
-  document.getElementById("open").onclick = play;
+  const open = document.getElementById("open"), hint = document.getElementById("hint");
+  const ready = src => { v.src = src; v.load(); hint.textContent = "tap to open"; open.disabled = false; };
+  // Load the whole film before it can be opened, so it never stops half way.
+  const x = new XMLHttpRequest();
+  x.open("GET", "play.mp4");
+  x.responseType = "blob";
+  x.onprogress = e => { if (e.lengthComputable) hint.textContent = `your letter is on its way ${Math.round(100 * e.loaded / e.total)}%`; };
+  x.onload = () => ready(x.status === 200 ? URL.createObjectURL(new Blob([x.response], { type: "video/mp4" })) : "play.mp4");
+  x.onerror = () => ready("play.mp4");
+  x.send();
+  open.onclick = play;
   document.getElementById("again").onclick = play;
   v.onended = () => film.classList.add("done");
 </script>
